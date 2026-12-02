@@ -11,7 +11,6 @@ import java.sql.ResultSet;
 import java.util.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.regex.*;
 
 import src.DatabaseConnection;
 import src.authentication.Auth;
@@ -59,6 +58,7 @@ public class ApiServer {
         server.createContext("/api/student/resubmit", ex -> handleAuth(ex, ApiServer::studentResubmit));
         server.createContext("/api/treasurer/tickets", ex -> handleAuth(ex, ApiServer::treasurerTickets));
         server.createContext("/api/treasurer/review", ex -> handleAuth(ex, ApiServer::treasurerReview));
+        server.createContext("/api/receipt", ex -> handleAuth(ex, ApiServer::receiptImage));
         server.createContext("/api/staff/tickets", ex -> handleAuth(ex, ApiServer::staffTickets));
         server.createContext("/api/roster", ex -> handleAuth(ex, ApiServer::roster));
         server.createContext("/api/secretary/register", ex -> handleAuth(ex, ApiServer::registerMember));
@@ -240,7 +240,7 @@ public class ApiServer {
             m.put("ref", n(p.getReferenceNo()));
             m.put("status", n(t.getStatus()));
             m.put("remarks", n(t.getOfficerRemarks()));
-            m.put("receipt", n(t.getReceiptPath()));
+            m.put("receipt", receiptName(t.getReceiptPath()));
             m.put("collector", n(t.getCashCollectorName()));
             m.put("orgs", String.join(", ", t.getOrganizations()));
             if (withLog) {
@@ -437,8 +437,10 @@ public class ApiServer {
             default:      p = new CashPayment(amount, date, "Submitted");
         }
         String id = PaymentStorage.generateTicketID();
+        String stored = withImage(receipt, v(b, "img"));
+        if (stored == null) return err("The receipt image is too large. Please use a smaller photo.");
         PaymentTicket t = new PaymentTicket(id, new RegularStudent(name, sr, block, program), p, orgs,
-                receipt, "Cash".equals(method) ? f1 : null);
+                stored, "Cash".equals(method) ? f1 : null);
         if (!PaymentStorage.addTicket(t)) return err("Could not save the payment ticket. Check the server console.");
         Map<String, String> o = new LinkedHashMap<>();
         o.put("ticketId", id);
@@ -463,7 +465,9 @@ public class ApiServer {
         if (p instanceof MayaPayment) { ((MayaPayment) p).setMayaNumber(f1); ((MayaPayment) p).setTransactionID(f2); }
         if (p instanceof BankPayment && !f1.isEmpty()) ((BankPayment) p).setBankName(f1);
         if (p instanceof CashPayment) t.updateCashCollectorName(f1);
-        t.updateReceiptPath(receipt);
+        String stored = withImage(receipt, v(b, "img"));
+        if (stored == null) return err("The receipt image is too large. Please use a smaller photo.");
+        t.updateReceiptPath(stored);
         t.updatePaymentDetails(date, ref.isEmpty() ? "N/A" : ref);
         if (!PaymentStorage.resubmitTicket(t, sr, user.get("name"), "Corrections submitted. Awaiting officer review."))
             return err("Could not resubmit the ticket. Check the server console.");
@@ -495,6 +499,41 @@ public class ApiServer {
     }
 
     private static String n(String s) { return s == null ? "" : s; }
+
+    // receipt_path holds "file name|data:image/jpeg;base64,..." (the picture itself)
+    private static String withImage(String name, String img) {
+        if (img == null || !img.startsWith("data:image/")) return name;
+        if (img.length() > 3_000_000) return null;
+        return name + "|" + img;
+    }
+
+    private static String receiptName(String path) {
+        String s = n(path);
+        int k = s.indexOf('|');
+        return k < 0 ? s : s.substring(0, k);
+    }
+
+    private static String receiptImage(Map<String, String> user, Map<String, String> b) {
+        String r = user.get("role");
+        if (!"treasurer".equals(r) && !"auditor".equals(r)) return err("Not allowed for your role.");
+        String path = "";
+        try (Connection c = DatabaseConnection.getConnection();
+             PreparedStatement s = c.prepareStatement("SELECT receipt_path FROM payment_tickets WHERE ticket_id = ?")) {
+            s.setObject(1, UUID.fromString(v(b, "ticketId")));
+            try (ResultSet rs = s.executeQuery()) {
+                if (!rs.next()) return err("Payment ticket not found.");
+                path = n(rs.getString(1));
+            }
+        } catch (Exception e) {
+            System.out.println("Failed to load receipt: " + e.getMessage());
+            return err("Could not load the receipt. Check the server console.");
+        }
+        int k = path.indexOf('|');
+        Map<String, String> o = new LinkedHashMap<>();
+        o.put("name", k < 0 ? path : path.substring(0, k));
+        o.put("img", k < 0 ? "" : path.substring(k + 1));
+        return ok(o);
+    }
     private static String pick(String a, String fallback) { return a.isEmpty() ? fallback : a; }
     private static String cl(String s) { return n(s).replace(ROW, " ").replace(COL, " "); }
 
@@ -542,9 +581,58 @@ public class ApiServer {
 
     private static Map<String, String> parse(String json) {
         Map<String, String> m = new HashMap<>();
-        Matcher x = Pattern.compile("\"(\\w+)\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(json);
-        while (x.find()) m.put(x.group(1), x.group(2).replace("\\\"", "\"").replace("\\\\", "\\"));
+        int i = 0, n = json.length();
+        while (i < n) {
+            int k = json.indexOf('"', i);
+            if (k < 0) break;
+            int e = endQuote(json, k + 1);
+            if (e < 0) break;
+            String key = json.substring(k + 1, e);
+            int c = e + 1;
+            while (c < n && Character.isWhitespace(json.charAt(c))) c++;
+            if (c < n && json.charAt(c) == ':') {
+                c++;
+                while (c < n && Character.isWhitespace(json.charAt(c))) c++;
+                if (c < n && json.charAt(c) == '"') {
+                    int e2 = endQuote(json, c + 1);
+                    if (e2 < 0) break;
+                    m.put(key, unescape(json.substring(c + 1, e2)));
+                    i = e2 + 1;
+                    continue;
+                }
+            }
+            i = e + 1;
+        }
         return m;
+    }
+
+    private static int endQuote(String s, int from) {
+        for (int j = from; j < s.length(); j++) {
+            char ch = s.charAt(j);
+            if (ch == '\\') j++;
+            else if (ch == '"') return j;
+        }
+        return -1;
+    }
+
+    private static String unescape(String s) {
+        if (s.indexOf('\\') < 0) return s;
+        StringBuilder sb = new StringBuilder();
+        for (int j = 0; j < s.length(); j++) {
+            char ch = s.charAt(j);
+            if (ch != '\\' || j + 1 >= s.length()) { sb.append(ch); continue; }
+            char nx = s.charAt(++j);
+            switch (nx) {
+                case 'n': sb.append('\n'); break;
+                case 'r': sb.append('\r'); break;
+                case 't': sb.append('\t'); break;
+                case 'u':
+                    if (j + 4 < s.length()) { sb.append((char) Integer.parseInt(s.substring(j + 1, j + 5), 16)); j += 4; }
+                    break;
+                default: sb.append(nx);
+            }
+        }
+        return sb.toString();
     }
 
     private static String esc(String s) {
