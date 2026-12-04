@@ -242,6 +242,7 @@ public class ApiServer {
             m.put("remarks", n(t.getOfficerRemarks()));
             m.put("receipt", receiptName(t.getReceiptPath()));
             m.put("collector", n(t.getCashCollectorName()));
+            m.put("program", n(t.getStudent().getProgram()));
             m.put("orgs", String.join(", ", t.getOrganizations()));
             if (withLog) {
                 StringBuilder log = new StringBuilder();
