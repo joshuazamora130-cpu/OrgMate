@@ -1,199 +1,339 @@
-# ☕ OrgMate
+<div align="center">
 
-💸 Membership fee management for the CICS student organizations
+#  ━━━ ORGMATE ━━━
 
-## ✎ About the Project
+### Organization Membership Administration & Transaction Engine
 
-**OrgMate** is a Java-based system for managing membership fees of the CICS student organizations:
+**A centralized membership-fee and payment-tracking system for CICS student organizations.**
 
-`🏛 CICS-SC` `💻 ACCESS` `🎓 IINTESS` `🌐 JPCS`
+[Overview](#-the-big-picture) · [Features](#-what-you-can-do) · [User Roles](#-meet-the-users) · [Preview](#-take-a-look-inside) · [Architecture](#-under-the-hood) · [Setup](#-get-started)
 
-Collecting membership fees by hand is slow and hard to track: receipts get lost, payments are difficult to verify, and nobody can easily see who has already paid. OrgMate brings the whole process into one place, from the moment a student pays to the moment an officer reports on it.
+<br>
 
-### 🎯 What It Does
+![Java](https://img.shields.io/badge/Java-21-0B5CAD?style=for-the-badge&logo=openjdk&logoColor=white)
+![Maven](https://img.shields.io/badge/Build-Maven-1976D2?style=for-the-badge&logo=apachemaven&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-2563A6?style=for-the-badge&logo=postgresql&logoColor=white)
+![License](https://img.shields.io/badge/Project-Academic%20Project-4C8EDA?style=for-the-badge)
 
-- 🎫 **Payment tickets:** students submit a ticket for each payment, with the amount, payment method, reference number, and a receipt.
-- 💳 **Multiple payment methods:** payments can be made through GCash, Maya, bank transfer, or cash.
-- 🧾 **Treasurer review:** the Treasurer checks each receipt and moves the ticket through its statuses, such as Submitted, Under Review, Reflected, Rejected, or Needs Update, and can leave a note for the student.
-- 🔍 **Audit trail:** every submission and status change is saved with who made it and when, so records can always be traced back.
-- 📊 **Dashboards and reports:** officers and the faculty adviser each get a dashboard for their own records and reports.
-- 🔒 **Secure accounts:** passwords are hashed before they are stored, and each role only sees the tools it needs.
+**Built by Team Javarice · CICS · Batangas State University**
 
-### 👥 Who Uses It
+</div>
 
-| 👤 Role | 🛠 What they do |
+---
+
+## 🧭 Problem Statement
+
+Collecting organization membership fees manually can mean scattered receipts, time-consuming verification, and uncertainty about who has already paid. **OrgMate brings the process into one system**—from a student's payment submission to the officers' records, review, and reporting.
+
+The project supports the CICS student organizations:
+
+`🏛 CICS-SC`　`💻 ACCESS`　`🎓 IINTESS`　`🌐 JPCS`
+
+> 💡 **The idea:** make membership payments easier to submit, easier to verify, and easier to trace.
+
+## ✨ What you can do
+
+<details open>
+<summary><strong>🎫 Submit and track payment tickets</strong></summary>
+
+Students can submit a payment ticket with its amount, payment method, reference number, and receipt, then check the ticket's progress through their payment history.
+</details>
+
+<details>
+<summary><strong>💳 Support multiple payment methods</strong></summary>
+
+OrgMate includes payment types for **GCash, Maya, bank transfer, and cash**.
+</details>
+
+<details>
+<summary><strong>🧾 Review payments</strong></summary>
+
+The Treasurer reviews payment details and receipts. Tickets can move through statuses including **Submitted, Under Review, Reflected, Rejected,** and **Needs Update**. A note can be provided when an update is needed.
+</details>
+
+<details>
+<summary><strong>🔍 Keep an audit trail</strong></summary>
+
+Payment submissions and status changes are recorded with information about who performed the action and when it happened.
+</details>
+
+<details>
+<summary><strong>📊 View role-based records and reports</strong></summary>
+
+Different roles have their own dashboards and responsibilities, helping keep membership and payment information organized.
+</details>
+
+<details>
+<summary><strong>🔐 Protect account credentials</strong></summary>
+
+The project uses jBCrypt to hash passwords before storage. Access to system functions is organized by user role.
+</details>
+
+## 👥 Meet the users
+
+| Role | Their part in the process |
 |---|---|
-| 🎓 **Student** | Signs up, submits payment tickets with receipts, and checks the status of each payment in their payment history. |
-| 💰 **Treasurer** | Reviews receipts and payment details, then verifies, rejects, or requests an update on each ticket. |
-| 🕵 **Auditor** | Reads every transaction and its audit history, and checks that generated reports are accurate. |
-| 👑 **President** | Views the overall summary, membership report, payment collection, and officer information. |
-| 📝 **Secretary** | Keeps the membership records of the organization. |
-| 🧑‍🏫 **Adviser** | Monitors the organization's records and reports as the faculty adviser. |
+| 🎓 **Student / Member** | Creates an account, submits payment tickets and receipts, and checks payment history and status. |
+| 💰 **Treasurer** | Reviews receipts and payment details; verifies, rejects, or requests ticket updates. |
+| 🕵️ **Auditor** | Reviews transactions and audit history, and checks report accuracy. |
+| 👑 **President** | Views organization summaries, membership reports, payment collection, and officer information. |
+| 📝 **Secretary** | Manages membership records and related organization information. |
+| 🧑‍🏫 **Faculty Adviser** | Monitors organization records and reports. |
 
-| 🏠 Home / Landing | 🔐 Login |
+## 🖼️ Take a look inside
+
+The repository includes UI wireframes for the main user journeys. These are **design previews**, not a claim that every screen is a deployed production interface.
+
+### Start here
+
+| Home / Landing | Login |
 |---|---|
-| ![Home](docs/screenshots/home.png) | ![Login](docs/screenshots/login.png) |
+| ![OrgMate home wireframe](docs/Ui-wireframe/00_home_landing.png) | ![OrgMate login wireframe](docs/Ui-wireframe/01_login_modal.png) |
 
-### 🎓 Student: Payment History
+### Student journey
 
-![Student: Payment History](docs/screenshots/student-payment-history.png)
+| Student information | Membership requirements | Payment details |
+|---|---|---|
+| ![Student information](docs/Ui-wireframe/04_member_student_information.png) | ![Membership fee requirements](docs/Ui-wireframe/05_member_membership_fee_requirements.png) | ![Payment details](docs/Ui-wireframe/06_member_payment_details.png) |
 
-### 💰 Treasurer: Review Tickets
+| Review payment | Payment history | Ticket details |
+|---|---|---|
+| ![Review payment](docs/Ui-wireframe/07_member_review_payment.png) | ![Payment history](docs/Ui-wireframe/08_member_payment_history.png) | ![Payment ticket details](docs/Ui-wireframe/09_member_payment_ticket_details.png) |
 
-![Treasurer: Review Tickets](docs/screenshots/treasurer-review-tickets.png)
+### Officer and adviser views
 
-### 🕵 Auditor: Review Transactions
+<details>
+<summary><strong>💰 Treasurer screens</strong></summary>
 
-![Auditor: Review Transactions](docs/screenshots/auditor-review-transactions.png)
+| All payment tickets | Review tickets | Payment report |
+|---|---|---|
+| ![Treasurer tickets](docs/Ui-wireframe/10_treasurer_all_payment_tickets.png) | ![Treasurer review](docs/Ui-wireframe/12_treasurer_review_tickets.png) | ![Treasurer report](docs/Ui-wireframe/13_treasurer_payment_report.png) |
+</details>
 
-### 👑 President: Overall Summary
+<details>
+<summary><strong>📝 Secretary screens</strong></summary>
 
-![President: Overall Summary](docs/screenshots/president-overall-summary.png)
+| Register member | Member records | Membership report |
+|---|---|---|
+| ![Register member](docs/Ui-wireframe/14_secretary_register_member.png) | ![Member records](docs/Ui-wireframe/15_secretary_member_records.png) | ![Membership report](docs/Ui-wireframe/17_secretary_membership_report.png) |
+</details>
 
-## ⌂ Project Structure
+<details>
+<summary><strong>🕵️ Auditor screens</strong></summary>
 
-OrgMate separates its Java source code, web frontend, and documentation. The following is the structure of the project files and classes.
+| Review transactions | Payment report | Report accuracy |
+|---|---|---|
+| ![Auditor transactions](docs/Ui-wireframe/19_auditor_review_transactions.png) | ![Auditor payment report](docs/Ui-wireframe/20_auditor_payment_report.png) | ![Auditor report accuracy](docs/Ui-wireframe/21_auditor_report_accuracy.png) |
+</details>
+
+<details>
+<summary><strong>👑 President screens</strong></summary>
+
+| Overall summary | Membership report | Payment collection |
+|---|---|---|
+| ![President summary](docs/Ui-wireframe/22_president_overall_summary.png) | ![President membership report](docs/Ui-wireframe/23_president_membership_report.png) | ![President payment collection](docs/Ui-wireframe/24_president_payment_collection.png) |
+</details>
+
+<details>
+<summary><strong>🧑‍🏫 Faculty Adviser screens</strong></summary>
+
+| Payment logs | Remarks | Adviser information |
+|---|---|---|
+| ![Adviser payment logs](docs/Ui-wireframe/26_adviser_payment_logs.png) | ![Adviser remarks](docs/Ui-wireframe/27_adviser_remarks.png) | ![Adviser information](docs/Ui-wireframe/28_adviser_information.png) |
+</details>
+
+## 🔄 How the payment journey works
+
+```mermaid
+flowchart TD
+    A([Student]) --> B[Submit payment ticket]
+    B --> C[Attach receipt and payment details]
+    C --> D[Ticket submitted]
+    D --> E[Treasurer reviews ticket]
+    E --> F{Review result}
+    F -->|Verified| G[Reflected]
+    F -->|Cannot verify| H[Rejected]
+    F -->|More information needed| I[Needs Update]
+    I --> J[Student resubmits]
+    J --> E
+    G --> K[Payment activity is recorded]
+    H --> K
+    E --> K
+    K --> L[Officer reports and audit review]
+```
+
+<sub>The diagram summarizes the documented payment-ticket workflow; the application also uses an Under Review status during review.</sub>
+
+## 🏗️ Under the hood
+
+### System diagrams
+
+These diagrams are included in [`docs/diagrams/`](docs/diagrams/):
+
+<details>
+<summary><strong>🗃️ Entity Relationship Diagram (ERD)</strong></summary>
+
+![OrgMate ERD](docs/diagrams/OrgMate-ERD%20diagram.png)
+</details>
+
+<details>
+<summary><strong>🧩 UML Class Diagram</strong></summary>
+
+![OrgMate UML Class Diagram](docs/diagrams/OrgMate-UML-Class%20(FINAL).png)
+
+</details>
+
+<details>
+<summary><strong>🧑‍🤝‍🧑 Use Case Diagram</strong></summary>
+
+![OrgMate Use Case Diagram](docs/diagrams/OrgMate_UseCase_Diagram_v5.png)
+</details>
+
+<details>
+<summary><strong>📝 User Registration Validation Flow</strong></summary>
+
+![User registration validation flowchart](docs/diagrams/OrgMate-Flowchart-UserRegistrationValidation.png)
+</details>
+
+<details>
+<summary><strong>💸 Payment Flowchart</strong></summary>
+
+![Payment flowchart](docs/diagrams/OrgMate-Payment-Flowchart.png)
+</details>
+
+### Technology stack
+
+| Technology / Library | What it is used for |
+|---|---|
+| **Java 21** | Main programming language. |
+| **Apache Maven** | Project build configuration and dependency management. |
+| **PostgreSQL** | Relational database; the project is configured to connect to Supabase-hosted PostgreSQL. |
+| **PostgreSQL JDBC Driver** | Database connectivity from Java. |
+| **dotenv-java** | Loads database configuration from a `.env` file. |
+| **jBCrypt** | Password hashing. |
+| **`com.sun.net.httpserver`** | Built-in Java HTTP server used by the web application. |
+| **HTML** | Web interface served from `public/index.html`. |
+| **Git & GitHub** | Version control and collaboration. |
+
+### Project structure
 
 ```text
 OrgMate/
-├── 📄 pom.xml
-├── 🙈 .gitignore
-├── 📘 README.md
-├── 🌐 public/
+├── pom.xml
+├── README.md
+├── .gitignore
+├── public/
 │   └── index.html
-├── ☕ src/main/java/src/
+├── src/main/java/src/
 │   ├── Main.java
 │   ├── DatabaseConnection.java
-│   ├── 🔑 authentication/
-│   │   └── Auth.java
-│   ├── 🧩 model/
-│   │   ├── Student.java
-│   │   ├── RegularStudent.java
-│   │   ├── ImportedStudent.java
-│   │   ├── Officer.java
-│   │   ├── President.java
-│   │   ├── Secretary.java
-│   │   ├── Treasurer.java
-│   │   ├── Auditor.java
-│   │   ├── Adviser.java
-│   │   ├── Account.java
-│   │   ├── FacultyAccount.java
-│   │   ├── Payment.java
-│   │   ├── GCashPayment.java
-│   │   ├── MayaPayment.java
-│   │   ├── BankPayment.java
-│   │   ├── CashPayment.java
-│   │   ├── PaymentTicket.java
-│   │   └── PaymentAuditLog.java
-│   ├── 🛠 services/
-│   │   ├── AccountStorage.java
-│   │   ├── FacultyAccountStorage.java
-│   │   ├── StudentRosterStorage.java
-│   │   ├── PaymentStorage.java
-│   │   └── MembershipFeeCalculator.java
-│   ├── 🖥 ui/
-│   │   ├── Login.java
-│   │   ├── SignUp.java
-│   │   ├── StudentDashboard.java
-│   │   ├── PaymentSubmission.java
-│   │   ├── PaymentHistory.java
-│   │   ├── PresidentDashboard.java
-│   │   ├── SecretaryDashboard.java
-│   │   ├── TreasurerDashboard.java
-│   │   ├── AuditorDashboard.java
-│   │   └── AdviserDashboard.java
-│   └── 🌍 web/
-│       └── ApiServer.java
-└── 📚 docs/
-    ├── OrgMate-Proposal-javarice.pdf
-    ├── Ui-wireframe/
+│   ├── authentication/       # Authentication and validation
+│   ├── model/                # Accounts, roles, payments, audit logs
+│   ├── services/             # Storage and membership-fee services
+│   ├── ui/                   # Role-based application screens
+│   └── web/                  # HTTP server and API
+└── docs/
     ├── diagrams/
-    └── screenshots/
+    └── Ui-wireframe/
 ```
 
-## ⚙ Technologies Used
+## 🚀 Get started
 
-| 🧰 Technology | 🎯 Purpose |
+### Before you begin
+
+Make sure you have:
+
+- **JDK 21** (the Maven compiler is configured for Java 21)
+- **Apache Maven**
+- Access to a **PostgreSQL** database (the project is configured for Supabase PostgreSQL and uses SSL)
+- The project repository cloned to your computer
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/joshuazamora130-cpu/OrgMate.git
+cd OrgMate
+```
+
+### 2. Configure your database connection
+
+Create a `.env` file in the project root. The `.env` file is ignored by Git; **do not commit database credentials or passwords**.
+
+```env
+DB_HOST=your-db-host
+DB_PORT=5432
+DB_NAME=postgres
+DB_USER=your-db-user
+DB_PASSWORD=your-db-password
+```
+
+Replace the example values with the credentials for your own database.
+
+### 3. Check the database connection
+
+```bash
+mvn compile exec:java -Dexec.mainClass=src.DatabaseConnection
+```
+
+### 4. Run the application
+
+**Console application:**
+
+```bash
+mvn compile exec:java -Dexec.mainClass=src.Main
+```
+
+**Web application:**
+
+```bash
+mvn compile exec:java -Dexec.mainClass=src.web.ApiServer
+```
+
+Then open **http://localhost:8080** in your browser. The web server uses port `8080` by default; a different port can be supplied as a command-line argument.
+
+<details>
+<summary><strong>🛠️ Useful Maven commands</strong></summary>
+
+```bash
+# Compile the project
+mvn compile
+
+# Run the console application
+mvn compile exec:java -Dexec.mainClass=src.Main
+
+# Run the web application
+mvn compile exec:java -Dexec.mainClass=src.web.ApiServer
+```
+</details>
+
+## 👩‍💻 Meet Team Javarice
+
+| Team Member | Role and Contributions |
 |---|---|
-| ☕ **Java 21** | Main programming language used to develop the application. |
-| 📦 **Maven** | Manages the project build configuration and dependencies through `pom.xml`. |
-| 🐘 **PostgreSQL (Supabase)** | Stores accounts, the student roster, payment tickets, and audit logs. |
-| 🔌 **PostgreSQL JDBC Driver** | Connects the Java application to the database. |
-| 🔒 **jBCrypt** | Hashes passwords before they are stored. |
-| 🔐 **dotenv-java** | Reads database credentials from the `.env` file. |
-| 🌐 **com.sun.net.httpserver** | Provides the built-in HTTP server for the web app. |
-| 🎨 **HTML** | Provides the web frontend in `public/index.html`. |
-| 🐙 **Git and GitHub** | Support version control and collaborative project development. |
+| **Manacop, Venice Anne** | **Project & System/Design Lead, Lead Programmer.** Backend and frontend development; system flowchart; project proposal; `Student`, `Payment`, `BankPayment`, and `CashPayment` classes. |
+| **Zamora, Emmanuel Joshua** | **Testing & Development Lead, Program Developer.** Backend and frontend development; ERD design; project proposal; `Officer`, `President`, `Secretary`, `Adviser`, and `GCashPayment` classes. |
+| **Malabanan, Jay-Z** | **Testing & Development Lead, Program Developer.** Model development; Use Case and UML Class Diagram design; project proposal; `RegularStudent`, `Treasurer`, `Auditor`, and `MayaPayment` classes. |
 
-## ✔ How to Run the Program
+## 🙌 Acknowledgments
 
-### 📋 Prerequisites
+OrgMate would not have been possible without the guidance, encouragement, and contributions of the people who became part of its journey. 
 
-Before running OrgMate, make sure you have:
+First and foremost, we give our deepest thanks to God, for granting us the strength, patience, wisdom, and perseverance to overcome challenges throughout the development process. His love and guidance kept us motivated and gave us the eagerness to continue, even during the most demanding moments.
 
-- ☕ A Java Development Kit (JDK) 21 or higher.
-- 📦 Apache Maven installed, or a Java IDE with Maven support.
-- 📁 The OrgMate project folder, including its `pom.xml`.
-- 🐘 A PostgreSQL database (the project is set up for Supabase, and the connection requires SSL).
-- 🔑 A `.env` file with your database credentials.
+We would also like to express our sincere gratitude to our instructor, Ma'am Fatima Marie, whose guidance challenged us to go beyond the boundaries of a typical classroom requirement. By encouraging us to think critically, identify real-world problems, and develop meaningful solutions, our instructor helped us see programming not just as an academic exercise, but as a way to address challenges in the community.
 
-### 🚀 Steps
+Finally, to every member of Team Javarice, thank you for the time, dedication, creativity, patience, and hard work contributed throughout the project. From planning and programming to designing, testing, and documenting, every contribution played an important role in bringing OrgMate to life. Beyond the code, this project represents our shared effort, collaboration, and growth as aspiring developers.
 
-1. Clone the repository.
+OrgMate is more than a programming project; it is a product of faith, learning, teamwork, and the desire to create something meaningful.
 
-   ```bash
-   git clone https://github.com/joshuazamora130-cpu/OrgMate.git
-   cd OrgMate
-   ```
+---
 
-2. Create a `.env` file in the project root (it is git-ignored).
+<div align="center">
 
-   ```env
-   DB_HOST=your-db-host
-   DB_PORT=5432
-   DB_NAME=postgres
-   DB_USER=your-db-user
-   DB_PASSWORD=your-db-password
-   ```
+### Thanks for stopping by! 💙
 
-3. Check the database connection.
+We built OrgMate to make organization membership transactions more organized, transparent, and traceable.
 
-   ```bash
-   mvn compile exec:java -Dexec.mainClass=src.DatabaseConnection
-   ```
+**☕ Made with Java, patience, and eagerness to provide quality solutions.**
 
-4. Run the console app.
-
-   ```bash
-   mvn compile exec:java -Dexec.mainClass=src.Main
-   ```
-
-5. Or run the web app, then open http://localhost:8080.
-
-   ```bash
-   mvn compile exec:java -Dexec.mainClass=src.web.ApiServer
-   ```
-
-> **TIP:** The port defaults to `8080`; pass a different port as an argument to change it.
-
-## ★ Team Members and Roles
-
-The following roles and contributions are based on the project deliverables.
-
-| 👤 Team Member | 🎭 Role | 🛠 What They Did |
-|---|---|---|
-| **Joshua** ([@joshuazamora130-cpu](https://github.com/joshuazamora130-cpu)) | 💻 Backend and Frontend Developer · 🗄 ERD Designer | 📝 Project proposal<br>🗄 ERD<br>🧩 `Officer`, `President`, `Secretary`, `Adviser`, and `GCashPayment` classes<br>💻 Backend and frontend development |
-| **Jay-Z** | 🧩 Model Developer · 📐 Use Case and UML Class Diagram Designer | 📝 Project proposal<br>📐 Use case diagram and UML class diagram<br>🧩 `RegularStudent`, `Treasurer`, `Auditor`, and `MayaPayment` classes |
-| **Venice** | 💻 Backend and Frontend Developer · 🔀 System Flowchart Designer | 📝 Project proposal<br>🔀 System flowchart<br>🧩 `Student`, `Payment`, `BankPayment`, and `CashPayment` classes<br>💻 Backend and frontend development |
-
-## ♥ Acknowledgment
-
-We would like to thank our instructor for the help and guidance throughout OrgMate's development. We also thank our university and the CICS student organizations whose real membership process inspired this project.
-
-Lastly, we are grateful to every member of the OrgMate team for their work in planning, programming, testing, and documentation.
-
-## ✦ Thank You
-
-Thank you for checking out OrgMate. We built it to make organization life a little easier for students, officers, and advisers alike. If you have feedback or ideas, we'd love to hear them. 💙
-
-☕ Made with Java and a lot of coffee.
+</div>
