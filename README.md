@@ -6,7 +6,7 @@
 
 **A centralized membership-fee and payment-tracking system for CICS student organizations.**
 
-[Overview](#-the-big-picture) · [Features](#-what-you-can-do) · [User Roles](#-meet-the-users) · [Preview](#-take-a-look-inside) · [Architecture](#-under-the-hood) · [Setup](#-get-started)
+[Overview](#-problem-statement) · [Features](#-what-you-can-do) · [User Roles](#-meet-the-users) · [Preview](#-take-a-look-inside) · [Architecture](#-under-the-hood) · [Setup](#-get-started)
 
 <br>
 
